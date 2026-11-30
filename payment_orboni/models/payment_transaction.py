@@ -1,9 +1,9 @@
 # Part of Orboni's payment provider for Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models
+from odoo import api, models
 from odoo.exceptions import ValidationError
 
-from odoo.addons.payment_orboni.orboni import currencies, transaction
+from odoo.addons.payment_orboni.orboni import check, currencies, transaction
 
 
 class PaymentTransaction(models.Model):
@@ -69,3 +69,8 @@ class PaymentTransaction(models.Model):
         self.env['payment.transaction']._handle_notification_data(
             'orboni', dict(session, orboni_event=event)
         )
+
+    @api.model
+    def _cron_orboni_check(self):
+        """ The check every 15 minutes (`payment_orboni.cron_check`): orboni/check.py. """
+        check.run(self.env)

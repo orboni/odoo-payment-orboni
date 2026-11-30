@@ -168,16 +168,17 @@ def outcome(session, event, _):
             ) + ' ' + note
         return 'done', note
 
+    # Read from the session as well as the event: a check with no webhook finds it the same way.
+    if event == REVERSED or session.get('review_reason') == 'reversed':
+        return 'reversed', _(
+            'Money that paid it left the chain (%s remains). It is confirmed again if the payment'
+            ' completes again.', received,
+        )
+
     if status == 'expired' and payment == 'partially_paid':
         return 'error', _(
             'The payment page closed part paid: %(received)s of %(due)s arrived in your wallet.'
             ' Settle the rest with the customer.', received=received, due=due,
-        )
-
-    if event == REVERSED:
-        return 'reversed', _(
-            'Money that paid it left the chain (%s remains). It is confirmed again if the payment'
-            ' completes again.', received,
         )
 
     if payment == 'processing':

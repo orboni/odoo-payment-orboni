@@ -2,7 +2,7 @@
 
 {
     'name': "Payment Provider: Orboni",
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.1.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': "Crypto payments (USDT, USDC, BTC, ETH and more) straight to your own wallets.",
@@ -17,6 +17,7 @@
 
         'data/payment_method_data.xml',
         'data/payment_provider_data.xml',
+        'data/ir_cron_data.xml',
     ],
     'images': ['static/description/banner.png'],
     'post_init_hook': 'post_init_hook',

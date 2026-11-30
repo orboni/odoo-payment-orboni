@@ -1,5 +1,5 @@
 # Part of Orboni's payment provider for Odoo. See LICENSE file for full copyright and licensing details.
-"""Orboni's API, as much of it as Odoo needs: make a checkout session, read one back.
+"""Orboni's API, as much of it as Odoo needs: make a checkout session, read one back, list them.
 
 `Authorization: Bearer sk_…`, JSON both ways. The same file in every Odoo version's module.
 """
@@ -8,10 +8,11 @@ import json
 import os
 import re
 import time
+from urllib.parse import urlencode
 
 import requests
 
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 
 SESSION_ID = re.compile(r'^cs_(live|test)_[A-Za-z0-9]+$')
 SECRET_KEY = re.compile(r'^sk_(live|test)_[A-Za-z0-9]+$')
@@ -48,6 +49,11 @@ class Api:
         if not SESSION_ID.match(session_id or ''):
             raise ApiError('Not an Orboni checkout session id.', 'bad_session_id')
         return self._request('GET', '/v1/checkout/sessions/' + session_id)
+
+    def list_sessions(self, query):
+        """A page of the project's checkout sessions, newest first: `{'data': [...], 'has_more': …}`.
+        `query` as the API takes it, e.g. `{'payment_status': 'paid', 'created[gte]': 1700000000}`."""
+        return self._request('GET', '/v1/checkout/sessions?' + urlencode(query))
 
     def _request(self, method, path, body=None, idempotency_key=None):
         headers = {
