@@ -6,6 +6,7 @@ The same file in every Odoo version's module: it uses only what Odoo 18 to 20 sh
 """
 
 import hashlib
+import json
 import logging
 import time
 
@@ -19,6 +20,12 @@ MAX_TRIES = 10
 
 # A page found open under the key is reused only with this much time left.
 REUSE_MIN_SECONDS = 300
+
+# The sessions of done transactions whose money left the chain, as `{session id: when}`: their
+# note is written once, however often the webhook and the check read them, and a note says when
+# one is paid in full again. A parameter, not a field: a module not upgraded yet keeps working.
+REVERSED_PARAM = 'payment_orboni.reversed'
+REVERSED_KEEP_DAYS = 14
 
 
 def open_session(tx):
@@ -93,6 +100,11 @@ def apply(tx, session, event):
         if tx.state == 'done':
             if event == flow.EXTRA:
                 tx._log_message_on_linked_documents(note)
+            elif _reversed(tx.env, session['id'], False):
+                _logger.info("Orboni: %s is paid in full again.", tx.reference)
+                tx._log_message_on_linked_documents(
+                    _("Paid in full again after money had left the chain.") + ' ' + note
+                )
             return
         # A page left (canceled) and paid later anyway, or paid after it ran out, still counts.
         tx.provider_reference = session['id']
@@ -105,10 +117,34 @@ def apply(tx, session, event):
         tx._set_error(note, extra_allowed_states=('cancel',))
     elif target == 'reversed':
         if tx.state == 'done':
-            # Odoo keeps a confirmed payment confirmed: say so where the merchant looks.
-            _logger.warning("Orboni: money that paid %s left the chain.", tx.reference)
-            tx._log_message_on_linked_documents(note + ' ' + _("It stays paid in Odoo: check what it was for."))
+            # Odoo keeps a confirmed payment confirmed: say so where the merchant looks, once.
+            if _reversed(tx.env, session['id'], True):
+                _logger.warning("Orboni: money that paid %s left the chain.", tx.reference)
+                tx._log_message_on_linked_documents(note + ' ' + _("It stays paid in Odoo: check what it was for."))
         else:
             tx._set_pending(state_message=note, extra_allowed_states=('pending', 'cancel'))
     elif target == 'canceled' and current:
         tx._set_canceled(state_message=note)
+
+
+def _reversed(env, session_id, mark):
+    """Mark (`mark`) or unmark a session whose money left the chain; true when that changed it."""
+    params = env['ir.config_parameter'].sudo()
+    get = getattr(params, 'get_str', None) or params.get_param  # get_str/set_str since Odoo 20
+    put = getattr(params, 'set_str', None) or params.set_param
+    try:
+        marks = json.loads(get(REVERSED_PARAM) or '{}')
+    except ValueError:
+        marks = {}
+    if not isinstance(marks, dict):
+        marks = {}
+    if bool(mark) == (session_id in marks):
+        return False
+    now = int(time.time())
+    marks = {k: v for k, v in marks.items() if isinstance(v, int) and v > now - REVERSED_KEEP_DAYS * 86400}
+    if mark:
+        marks[session_id] = now
+    else:
+        marks.pop(session_id, None)
+    put(REVERSED_PARAM, json.dumps(marks))
+    return True

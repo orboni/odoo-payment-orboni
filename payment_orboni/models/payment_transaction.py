@@ -2,7 +2,7 @@
 
 from odoo import api, models
 
-from odoo.addons.payment_orboni.orboni import currencies, transaction
+from odoo.addons.payment_orboni.orboni import check, currencies, transaction
 
 
 class PaymentTransaction(models.Model):
@@ -53,3 +53,8 @@ class PaymentTransaction(models.Model):
         for the processing cron, which moves the transaction and post-processes it. """
         self.ensure_one()
         self._record(dict(session, orboni_event=event))
+
+    @api.model
+    def _cron_orboni_check(self):
+        """ The check every 15 minutes (`payment_orboni.cron_check`): orboni/check.py. """
+        check.run(self.env)

@@ -12,3 +12,4 @@ def post_init_hook(env):
 
 def uninstall_hook(env):
     reset_payment_provider(env, 'orboni')
+    env['ir.config_parameter'].sudo().search([('key', '=like', 'payment_orboni.%')]).unlink()

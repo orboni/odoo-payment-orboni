@@ -2,7 +2,7 @@
 
 Crypto payments for Odoo, paid straight to your own wallets: USDT, USDC, BTC, ETH, SOL, TON, TRX and more, 17 coins on 16 networks. Orboni never holds your money and never has your keys.
 
-`payment_orboni` adds Orboni as a payment provider: on the eCommerce checkout, on orders and invoices paid from the customer portal, and on payment links. The customer pays on Orboni's payment page; a signed webhook tells Odoo, and Odoo confirms the order or reconciles the invoice as with any other provider.
+`payment_orboni` adds Orboni as a payment provider: on the eCommerce checkout, on orders and invoices paid from the customer portal, and on payment links. The customer pays on Orboni's payment page; a signed webhook tells Odoo, and Odoo confirms the order or reconciles the invoice as with any other provider. A check every 15 minutes, one of Odoo's scheduled actions, records any payment whose webhook did not arrive and reads recent payments again for money that left the chain.
 
 ## Versions
 
