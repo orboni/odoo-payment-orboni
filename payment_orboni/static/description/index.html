@@ -45,7 +45,7 @@
             <li><b>Coins:</b> USDT (9 networks), USDC (9 networks), DAI, PYUSD, BTC, ETH, BNB, SOL, TON, TRX, POL, AVAX, LTC, DOGE, BCH, XRP and XLM. You choose which ones you take.</li>
             <li><b>Your currency.</b> US dollars, euros, pounds, yen and 33 other currencies; the provider is offered only in those.</li>
             <li><b>Every outcome has a state.</b> Confirming, part paid or held for your review: pending, with the reason. Paid: done. The page ran out part paid: in error, with what arrived. Money that left the chain after it was paid, or more that arrived: a message on the order or invoice.</li>
-            <li><b>Nothing lost.</b> The webhook and the customer's return both read the payment back from Orboni; a payment made after the page ran out still pays the order.</li>
+            <li><b>Nothing lost.</b> The webhook and the customer's return both read the payment back from Orboni, and a check every 15 minutes records any payment whose webhook did not arrive and reads recent ones again for money that left the chain. A payment made after the page ran out still pays the order.</li>
             <li><b>A payment page in 85 languages</b>, opened in the customer's language.</li>
             <li><b>Test mode:</b> with a test key, press <i>Simulate payment</i> on the payment page. No real money moves.</li>
             <li><b>Odoo 18, 19 and 20</b>, one branch for each, the same features.</li>
